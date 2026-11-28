@@ -7,13 +7,47 @@ import java.io.FileWriter;
 import java.util.*;
 
 /**
- * Main application driver handling CLI commands, file I/O operations, error checking,
- * and high-level execution of the parallel solver.
+ * Main application driver handling CLI commands, persistent server mode,
+ * file I/O operations, error checking, and high-level execution of the parallel solver.
  */
 public class SudokuSolver {
     private static final int SIZE = 9;
 
     public static void main(String[] args) {
+        if (args.length < 1) {
+            System.out.println("ERROR: Missing command or parameters.");
+            return;
+        }
+
+        // Persistent pipe mode: keeps one JVM alive for instant responses
+        if (args[0].equalsIgnoreCase("SERVER")) {
+            Scanner scanner = new Scanner(System.in);
+            while (scanner.hasNextLine()) {
+                String line = scanner.nextLine().trim();
+                if (line.equals("EXIT")) break;
+                if (line.isEmpty()) continue;
+
+                // Expected format: COMMAND|BOARD_OR_EMPTY|SAVE_PATH
+                String[] parts = line.split("\\|", -1);
+                if (parts.length < 3) {
+                    System.out.println("ERROR: Malformed server request.");
+                    System.out.println("END_RESPONSE");
+                    System.out.flush();
+                    continue;
+                }
+
+                String command = parts[0].toUpperCase();
+                String boardArg = parts[1].isEmpty() ? null : parts[1];
+                String savePath = parts[2];
+
+                dispatchCommand(command, boardArg, savePath);
+                System.out.println("END_RESPONSE");
+                System.out.flush();
+            }
+            return;
+        }
+
+        // Standard single-shot CLI fallback
         if (args.length < 2) {
             System.out.println("ERROR: Missing command or parameters.");
             return;
@@ -21,7 +55,11 @@ public class SudokuSolver {
 
         String command = args[0].toUpperCase();
         String savePath = args[args.length - 1];
+        String boardArg = (args.length >= 3) ? args[1] : null;
+        dispatchCommand(command, boardArg, savePath);
+    }
 
+    private static void dispatchCommand(String command, String boardArg, String savePath) {
         switch (command) {
             case "START":
                 handleStart(savePath);
@@ -30,22 +68,22 @@ public class SudokuSolver {
                 handleNew(savePath);
                 break;
             case "CHECK":
-                if (args.length >= 3) handleCheck(args[1], savePath);
+                if (boardArg != null) handleCheck(boardArg, savePath);
                 break;
             case "HINT":
-                if (args.length >= 3) handleHint(args[1], savePath);
+                if (boardArg != null) handleHint(boardArg, savePath);
                 break;
             case "SOLVE":
-                if (args.length >= 3) handleSolve(args[1], savePath);
+                if (boardArg != null) handleSolve(boardArg, savePath);
                 break;
             case "RESET":
                 handleReset(savePath);
                 break;
             case "SAVE":
-                if (args.length >= 3) {
+                if (boardArg != null) {
                     String initialStr = readJsonField(savePath, "initial");
-                    if (initialStr == null || initialStr.length() != 81) initialStr = args[1];
-                    writeSaveFile(savePath, initialStr, args[1]);
+                    if (initialStr == null || initialStr.length() != 81) initialStr = boardArg;
+                    writeSaveFile(savePath, initialStr, boardArg);
                 }
                 break;
             default:
