@@ -1,0 +1,18 @@
+src/
+├── resources/
+│   └── savegame.json             # Persistent state storage
+└── sudoku/
+    ├── main.py                   # Root entry point
+    ├── config.py                 # Configuration settings & path resolver
+    ├── backend/                  # Java core engine
+    │   └── SudokuSolver.java     # Backtracking solver & generator source
+    ├── gui/                      # Presentation layer
+    │   ├── __init__.py
+    │   ├── menu_view.py
+    │   ├── game_view.py
+    │   └── app.py
+    └── util/                     # Business logic & bridge utilities
+        ├── __init__.py           # Package exports
+        ├── validator.py          # Rule conflict detection
+        ├── state_manager.py      # JSON serialization
+        └── solver_bridge.py      # Subprocess IPC bridge
