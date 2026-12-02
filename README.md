@@ -1,8 +1,9 @@
-
 ```markdown
 # Parallel Object-Oriented Sudoku Solver (CMSC 122 Project)
 
 An Object-Oriented, multi-threaded Sudoku solver and interactive desktop application built in Java and Python. The solver modernizes Peter Norvig’s 2006 constraint propagation and search algorithm using a persistent constraint graph topology and parallelized subset elimination.
+
+**GitHub Repository:** [https://github.com/ajvnueva/122-Project](https://github.com/ajvnueva/122-Project)
 
 ---
 
@@ -66,18 +67,27 @@ cd dist
 
 ### Option 2: Running from Source Code
 
-1. **Compile the Java backend:**
+1. **Clone the repository:**
+```bash
+git clone [https://github.com/ajvnueva/122-Project.git](https://github.com/ajvnueva/122-Project.git)
+cd 122-Project
+
+```
+
+
+2. **Compile the Java backend:**
 ```bash
 javac src/sudoku/backend/*.java
 
 ```
 
 
-2. **Launch the Python application:**
+3. **Launch the Python application:**
 ```bash
 python3 src/sudoku/main.py
 
 ```
+
 
 
 *(On Windows, use `python src\sudoku\main.py`.)*
@@ -129,5 +139,7 @@ python -m PyInstaller --noconfirm --clean --onedir --windowed --paths src --path
 ## Third-Party Resources & Attributions
 
 * **Baseline Algorithm:** Adapted and extended from Peter Norvig’s constraint propagation and search framework (*"Solving Every Sudoku Puzzle"*, 2006).
+
+```
 
 ```
