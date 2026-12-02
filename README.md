@@ -43,7 +43,10 @@ An Object-Oriented, multi-threaded Sudoku solver and interactive desktop applica
 ## System Requirements
 
 * **Java Runtime Environment (JRE) / JDK 17 or higher** (`java` must be accessible in the system `PATH` to execute the backend solver engine).
-* **Python 3.10+** *(only required if running directly from source code or building the executable)*.
+* **Python 3.10+** with `tkinter` installed *(only required if running directly from source code or building the executable)*.
+* *Note for Debian/Ubuntu Linux users:* If `tkinter` is not included with your Python installation, install it via `sudo apt install python3-tk`.
+
+
 
 ---
 
@@ -51,12 +54,14 @@ An Object-Oriented, multi-threaded Sudoku solver and interactive desktop applica
 
 ### Option 1: Standalone Executable (Deployment)
 
-The standalone bundle in `dist/SudokuSolverApp/` contains all bundled Python dependencies and pre-compiled Java bytecode:
+The standalone bundle in `dist/SudokuSolverApp/` contains all bundled Python dependencies and pre-compiled Java bytecode. Keep the executable and the `_internal/` folder together in the same directory:
 
-* **Windows:** Open `dist\SudokuSolverApp\` (keep `SudokuSolverApp.exe` and `_internal\` together in the same folder) and double-click **`SudokuSolverApp.exe`**.
+* **Windows:**
+Open `dist\SudokuSolverApp\` in File Explorer and double-click **`SudokuSolverApp.exe`** (or run `.\dist\SudokuSolverApp\SudokuSolverApp.exe` in PowerShell).
 * **Linux / macOS:**
 ```bash
-cd dist
+cd dist/SudokuSolverApp
+chmod +x SudokuSolverApp
 ./SudokuSolverApp
 
 ```
@@ -75,28 +80,68 @@ cd 122-Project
 ```
 
 
-2. **Compile the Java backend:**
+2. **Compile and run on Linux / macOS:**
+```bash
+javac src/sudoku/backend/*.java
+python3 src/sudoku/main.py
+
+```
+
+
+3. **Compile and run on Windows (PowerShell / Command Prompt):**
+```powershell
+javac src\sudoku\backend\*.java
+python src\sudoku\main.py
+
+```
+
+
+
+---
+
+## Building the Standalone Executable
+
+PyInstaller compiles binaries for the operating system it is executed on (running on Linux produces a Linux binary; running on Windows produces a Windows `.exe`).
+
+### Linux / macOS (Bash)
+
+1. **Open a terminal** in the project root directory.
+2. **Create and activate a Python virtual environment** (recommended):
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+
+```
+
+
+3. **Install PyInstaller:**
+```bash
+python -m pip install pyinstaller
+
+```
+
+
+4. **Compile the Java backend classes** so PyInstaller can bundle them:
 ```bash
 javac src/sudoku/backend/*.java
 
 ```
 
 
-3. **Launch the Python application:**
+5. **Build the `--onedir` Linux/macOS bundle** (uses forward slashes `/` and a colon `:` separator in `--add-data`):
 ```bash
-python3 src/sudoku/main.py
+python -m PyInstaller --noconfirm --clean --onedir --windowed --paths src --paths src/sudoku --hidden-import util.solver_bridge --add-data "src/sudoku/backend/*.class:backend" --name "SudokuSolverApp" src/sudoku/main.py
 
 ```
 
 
+6. **Locate and distribute the build:**
+* The compiled executable is created at `dist/SudokuSolverApp/SudokuSolverApp`.
+* When zipping or distributing the build, include the entire `dist/SudokuSolverApp/` folder so `SudokuSolverApp` remains paired with its `_internal/` dependency directory.
 
-*(On Windows, use `python src\sudoku\main.py`.)*
 
----
 
-## Building the Windows Executable (`.exe`)
-
-To compile and package the application into a standalone Windows executable using PyInstaller on a native Windows machine:
+### Windows (PowerShell)
 
 1. **Open PowerShell** in the project root directory.
 2. **Create and activate a Python virtual environment** (recommended):
@@ -121,7 +166,7 @@ javac src\sudoku\backend\*.java
 ```
 
 
-5. **Build the `--onedir` Windows executable** (run as a single line in PowerShell):
+5. **Build the `--onedir` Windows `.exe` bundle** (uses backslashes `\` and a semicolon `;` separator in `--add-data`):
 ```powershell
 python -m PyInstaller --noconfirm --clean --onedir --windowed --paths src --paths src\sudoku --hidden-import util.solver_bridge --add-data "src\sudoku\backend\*.class;backend" --name "SudokuSolverApp" src\sudoku\main.py
 
